@@ -11,6 +11,7 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException
 import time
 from database import JobDatabase
 import random
+import re
 
 # --------------------------
 # CONFIG
@@ -71,18 +72,34 @@ while current_page <= max_pages:
         except:
             title = "N/A"
         try:
-            company = card.find_element(By.CSS_SELECTOR, "span.companyName").text
+            # company = card.find_element(By.XPATH, '//*[@id="mosaic-provider-jobcards"]/ul/li[3]/div/div/div/div[1]/div/div/table/tbody/tr/td/div[2]/div/div[1]').text
+            company = card.find_element(By.CSS_SELECTOR, '#mosaic-provider-jobcards > ul > li:nth-child(3) > div > div > div > div.slider_item.css-17bghu4.eu4oa1w0 > div > div > table > tbody > tr > td > div.company_location.css-i375s1.e37uo190 > div > div.css-1afmp4o.e37uo190').text
+
         except:
             company = "N/A"
         try:
-            loc_text = card.find_element(By.CSS_SELECTOR, "div.companyLocation").text
+            loc_text = card.find_element(By.XPATH, '//*[@id="mosaic-provider-jobcards"]/ul/li[2]/div/div/div/div[1]/div/div/table/tbody/tr/td/div[2]/div/div[2]').text
         except:
             loc_text = "N/A"
         # time.sleep(random.uniform(1, 0.5))
+      
+
         try:
-            salary = card.find_element(By.CSS_SELECTOR, "div.salary-snippet-container").text
+            salary = card.find_element(
+                By.CSS_SELECTOR,
+                '#mosaic-provider-jobcards > ul > li:nth-child(3) > div > div > div > div.slider_item.css-17bghu4.eu4oa1w0 > div > div > table > tbody > tr > td > div.jobMetaDataGroup.css-qspwa8.eu4oa1w0 > ul'
+            ).text
+
+            # Extract only the last number
+            numbers = re.findall(r'\d+', salary.replace(',', ''))  # remove commas
+            if numbers:
+                salary = numbers[-1]  # keep last numeric part as string
+            else:
+                salary = "Not mentioned"
+
         except:
             salary = "Not mentioned"
+
         try:
             job_url = card.find_element(By.CSS_SELECTOR, "h2.jobTitle > a").get_attribute("href")
         except:
