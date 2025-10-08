@@ -1,4 +1,4 @@
-# 1. Import undetected_chromedriver instead of selenium's webdriver
+
 import undetected_chromedriver as uc
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -13,39 +13,31 @@ from database import JobDatabase
 import random
 import re
 
-# --------------------------
-# CONFIG
-# --------------------------
 keyword = "Python"
 location = "India"
 max_pages = 10
 
-# --------------------------
-# INIT UNDETECTED DRIVER
-# --------------------------
-# 2. Initialize the undetected driver. It manages the driver executable automatically.
-#    'use_subprocess=True' is recommended for stability.
+
+
+
 print("Initializing undetected-chromedriver...")
 options = uc.ChromeOptions()
-options.add_argument("--start-maximized")  # maximize window
-# options.user_data_dir = "your_chrome_profile_path"  # optional: reuse profile to reduce CAPTCHA
+options.add_argument("--start-maximized") 
 
-driver = uc.Chrome(options=options)  # <-- directly uc.Chrome, no Service needed
 
-# --------------------------
-# SCRAPING
-# --------------------------
+driver = uc.Chrome(options=options)  
+
+
 job_list = []
 
 # Open Indeed homepage
 driver.get("https://in.indeed.com/")
 
-# --- Wait for search boxes to be ready ---
 wait = WebDriverWait(driver, 20) # Increased wait time just in case
 what_box = wait.until(EC.presence_of_element_located((By.ID, "text-input-what")))
 where_box = driver.find_element(By.ID, "text-input-where")
 
-# --- Enter search keyword and location ---
+
 what_box.send_keys(keyword)
 where_box.send_keys(Keys.CONTROL + "a")
 where_box.send_keys(Keys.DELETE)
@@ -57,10 +49,10 @@ current_page = 1
 while current_page <= max_pages:
     print(f"\nScraping page {current_page}...")
 
-    # Wait for the main job results container to load
+   
     wait.until(EC.presence_of_element_located((By.ID, "mosaic-jobResults")))
     
-    # Scroll to bottom to load all jobs dynamically
+    
     driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
     time.sleep(2)
 
@@ -115,7 +107,7 @@ while current_page <= max_pages:
 
     print(f"Scraped {len(job_cards)} jobs from this page. Total jobs: {len(job_list)}")
     
-    # --- Check for and close any pop-ups ---
+    
     try:
         close_button = driver.find_element(By.CSS_SELECTOR, "button.css-yi9ndv.e8ju0x51")
         close_button.click()
@@ -124,7 +116,7 @@ while current_page <= max_pages:
     except NoSuchElementException:
         pass
 
-    # --- Pagination logic ---
+    
     try:
         next_button = wait.until(EC.element_to_be_clickable((By.XPATH, '//a[@data-testid="pagination-page-next"]')))
         driver.execute_script("arguments[0].click();", next_button)
@@ -146,15 +138,9 @@ for job in job_list[:5]:
 
 
 
-# Initialize DB handler
+
 db = JobDatabase()
-# Create table
 db.create_table()
-# Insert scraped jobs
 db.insert_jobs(job_list)
-# Export all jobs to Excel
 db.export_to_excel("SELECT * FROM jobs", "all_jobs.xlsx")
-# Export jobs with salary
-# db.export_to_excel("SELECT * FROM jobs WHERE salary != 'Not mentioned'", "jobs_with_salary.xlsx")
-# Close DB connection
 db.close()    

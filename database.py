@@ -2,9 +2,6 @@ import sqlite3
 import os
 import pandas as pd
 
-# --------------------------
-# DATABASE HANDLER CLASS
-# --------------------------
 class JobDatabase:
     def __init__(self, db_name="jobs.db"):
         self.BASE_DIR = os.path.dirname(os.path.abspath(__file__))
